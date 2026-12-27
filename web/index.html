@@ -7,6 +7,14 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Animated moving background (plays launcher_bg.mp4 across both Home & Game screens, plus animated fallback) -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-gradient"></div>
+    <canvas id="bg-canvas"></canvas>
+    <video id="bg-video-home" class="bg-video" autoplay muted loop playsinline preload="auto" src="assets/launcher_bg.mp4"></video>
+    <div class="bg-scrim"></div>
+  </div>
+
   <div id="home-screen" class="screen home-screen">
     <div class="card home-card">
       <h1 class="brand">♛ Ultimate Chess Battle ♚</h1>

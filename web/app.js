@@ -55,8 +55,38 @@
   let generation = 0;
 
   let audioCtx = null;
+  const moveSfx = new Audio("assets/move.mp3");
+  moveSfx.preload = "auto";
+  const bgmAudio = new Audio("assets/bgm.mp3");
+  bgmAudio.loop = true;
+  bgmAudio.volume = 0.28;
+  let bgmStarted = false;
+
+  function ensureBgm() {
+    if (prefs.muted) { bgmAudio.pause(); return; }
+    if (!bgmStarted) {
+      bgmStarted = true;
+      bgmAudio.play().catch(() => { bgmStarted = false; });
+    } else if (bgmAudio.paused) {
+      bgmAudio.play().catch(() => {});
+    }
+  }
+
   function playTone(kind) {
     if (prefs.muted) return;
+    ensureBgm();
+    if (kind === "move") {
+      try {
+        moveSfx.currentTime = 0;
+        const p = moveSfx.play();
+        if (p && typeof p.catch === "function") p.catch(() => fallbackBeep(kind));
+        return;
+      } catch {}
+    }
+    fallbackBeep(kind);
+  }
+
+  function fallbackBeep(kind) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const osc = audioCtx.createOscillator();
@@ -71,6 +101,99 @@
       osc.start(); osc.stop(audioCtx.currentTime + dur);
     } catch {}
   }
+
+  // Moving background video (shared launcher_bg.mp4 across Home & Game) + smooth animated fallback canvas
+  const bgVideo = $("bg-video-home");
+
+  function setupBgVideo(videoEl) {
+    if (!videoEl) return;
+    const markReady = () => {
+      videoEl.classList.add("ready");
+      videoEl.play().catch(() => {});
+    };
+    videoEl.addEventListener("loadeddata", markReady);
+    videoEl.addEventListener("canplay", markReady);
+    videoEl.addEventListener("error", () => videoEl.classList.remove("ready"));
+    if (videoEl.readyState >= 2) markReady();
+  }
+
+  setupBgVideo(bgVideo);
+
+  function setBackgroundMode(_mode) {
+    // Keep the first video playing seamlessly across both Home and Game screens
+    if (bgVideo && bgVideo.paused) {
+      bgVideo.play().catch(() => {});
+    }
+  }
+
+  function startAnimatedBackdrop() {
+    const canvas = $("bg-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const glyphs = ["♔", "♕", "♖", "♗", "♘", "♙", "♚", "♛", "♜", "♝", "♞", "♟"];
+    const particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    for (let i = 0; i < 24; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -0.2 - Math.random() * 0.45,
+        size: 24 + Math.random() * 44,
+        alpha: 0.05 + Math.random() * 0.11,
+        angle: (Math.random() - 0.5) * 0.4,
+        spin: (Math.random() - 0.5) * 0.004,
+        glyph: glyphs[i % glyphs.length],
+        tint: i % 3 === 0 ? "245, 158, 11" : i % 3 === 1 ? "56, 189, 248" : "226, 232, 240",
+      });
+    }
+
+    let offset = 0;
+    function frame() {
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle drifting diagonal chess grid
+      offset = (offset + 0.18) % 64;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.05)";
+      ctx.lineWidth = 1;
+      for (let x = -64 + offset; x < w + 64; x += 64) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = -64 + offset; y < h + 64; y += 64) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Floating chess piece silhouettes
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (const pt of particles) {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.angle += pt.spin;
+        if (pt.y < -60) { pt.y = h + 60; pt.x = Math.random() * w; }
+        if (pt.x < -60) pt.x = w + 60;
+        if (pt.x > w + 60) pt.x = -60;
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.angle);
+        ctx.font = `${Math.round(pt.size)}px "Segoe UI Symbol", "Apple Symbols", sans-serif`;
+        ctx.fillStyle = `rgba(${pt.tint}, ${pt.alpha})`;
+        ctx.fillText(pt.glyph, 0, 0);
+        ctx.restore();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  startAnimatedBackdrop();
 
   function syncMuteButtons() {
     const txt = prefs.muted ? "🔇 Unmute" : "🔊 Mute";
@@ -365,6 +488,8 @@
     $("gameover-modal").classList.add("hidden");
     $("home-screen").classList.add("hidden");
     $("game-screen").classList.remove("hidden");
+    setBackgroundMode("game");
+    ensureBgm();
     refreshHud();
     drawBoard();
     if (playerColor === Core.BLACK) scheduleAiMove();
@@ -386,6 +511,7 @@
     $("gameover-modal").classList.add("hidden");
     $("game-screen").classList.add("hidden");
     $("home-screen").classList.remove("hidden");
+    setBackgroundMode("home");
     syncStats();
   }
 
@@ -393,6 +519,8 @@
     prefs.muted = !prefs.muted;
     saveState();
     syncMuteButtons();
+    if (prefs.muted) bgmAudio.pause();
+    else ensureBgm();
   }
 
   $("board-canvas").addEventListener("click", async (e) => {

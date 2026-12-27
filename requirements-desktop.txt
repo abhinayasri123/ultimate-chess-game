@@ -1,0 +1,7 @@
+# Optional enhancements for the local Tkinter desktop edition (main.py).
+# Not required for running main.py with built-in AI or deploying to Streamlit Cloud.
+
+pygame>=2.5.0
+opencv-python>=4.8.0
+Pillow>=10.0.0
+pytest>=8.0.0

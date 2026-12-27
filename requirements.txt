@@ -1,0 +1,8 @@
+# Optional enhancements for Ultimate Chess Battle.
+# The app runs out-of-the-box with Python stdlib + Tkinter alone!
+# Install any of the packages below to enable MP3 audio, MP4 video backgrounds, and tests.
+
+pygame>=2.5.0
+opencv-python>=4.8.0
+Pillow>=10.0.0
+pytest>=8.0.0

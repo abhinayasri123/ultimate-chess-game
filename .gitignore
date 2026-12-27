@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Runtime user data & exports
+data/scores.json
+data/settings.json
+exports/*.pgn
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

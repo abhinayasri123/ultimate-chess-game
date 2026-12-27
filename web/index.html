@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>♛ Ultimate Chess Battle</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="home-screen" class="screen home-screen">
+    <div class="card home-card">
+      <h1 class="brand">♛ Ultimate Chess Battle ♚</h1>
+      <p class="subtitle">Play instantly in your browser • Zero backend • Full chess rules &amp; AI</p>
+
+      <div class="form-grid">
+        <label for="player-name">Player Name</label>
+        <input id="player-name" type="text" maxlength="24" value="Player" />
+
+        <label>Play As</label>
+        <div class="radio-row">
+          <label><input type="radio" name="side" value="White" checked /> White</label>
+          <label><input type="radio" name="side" value="Black" /> Black</label>
+          <label><input type="radio" name="side" value="Random" /> Random</label>
+        </div>
+
+        <label for="difficulty">Difficulty</label>
+        <div class="diff-row">
+          <input id="difficulty" type="range" min="1" max="10" value="4" />
+          <span id="diff-label" class="accent">4 · Intermediate</span>
+        </div>
+
+        <label for="theme-select">Board Theme</label>
+        <select id="theme-select">
+          <option value="wood">Classic Wood</option>
+          <option value="emerald">Emerald</option>
+          <option value="slate">Midnight Slate</option>
+        </select>
+      </div>
+
+      <div id="home-stats" class="stats-bar">🏆 Wins: 0 &nbsp; ❌ Losses: 0 &nbsp; 🤝 Draws: 0</div>
+
+      <button id="start-btn" class="btn btn-success btn-lg">▶ Start Game</button>
+      <div class="btn-row">
+        <button id="home-mute-btn" class="btn btn-muted">🔊 Mute</button>
+        <button id="home-help-btn" class="btn btn-info">❓ Help</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-screen" class="screen game-screen hidden">
+    <aside class="panel sidebar-left">
+      <div class="sidebar-head">
+        <h2>♛ Ultimate Chess</h2>
+        <span id="engine-meta" class="muted">Built-in AI • Level 4</span>
+      </div>
+
+      <div id="status-pill" class="status-pill">Your Turn (White)</div>
+      <div id="score-box" class="score-box"></div>
+
+      <div class="action-stack">
+        <button id="hint-btn" class="btn btn-warning">💡 Hint</button>
+        <button id="best-btn" class="btn btn-orange">🔥 Best Move</button>
+        <button id="legal-btn" class="btn btn-info">📜 Legal Moves</button>
+        <button id="undo-btn" class="btn btn-indigo">↩ Undo Move</button>
+        <button id="flip-btn" class="btn btn-teal">⇅ Flip Board</button>
+        <button id="pgn-btn" class="btn btn-blue">💾 Save PGN</button>
+        <button id="reset-btn" class="btn btn-purple">🔄 New Game</button>
+        <button id="mute-btn" class="btn btn-muted">🔊 Mute</button>
+        <button id="home-btn" class="btn btn-success">🏠 Home</button>
+      </div>
+    </aside>
+
+    <main class="board-stage">
+      <div class="cap-bar"><span id="cap-top">Black captured: —</span></div>
+      <div class="board-wrap">
+        <canvas id="board-canvas" width="640" height="640"></canvas>
+      </div>
+      <div class="cap-bar">
+        <span id="cap-bottom">White captured: —</span>
+        <span id="material-badge" class="accent">Material Equal</span>
+      </div>
+    </main>
+
+    <aside class="panel sidebar-right">
+      <h3>Move History</h3>
+      <div id="move-history" class="move-history">No moves yet.</div>
+      <p class="shortcuts">Shortcuts: <strong>Ctrl+Z</strong> Undo • <strong>H</strong> Hint • <strong>F</strong> Flip • <strong>M</strong> Mute</p>
+    </aside>
+  </div>
+
+  <!-- Pawn Promotion Modal -->
+  <div id="promo-modal" class="modal-backdrop hidden">
+    <div class="card modal-card">
+      <h3>Promote Pawn</h3>
+      <div id="promo-options" class="promo-row"></div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="gameover-modal" class="modal-backdrop hidden">
+    <div class="card modal-card">
+      <h2 id="gameover-title">🏆 You Win!</h2>
+      <p id="gameover-reason" class="muted">Checkmate (1-0)</p>
+      <div class="btn-row">
+        <button id="play-again-btn" class="btn btn-success">🔄 Play Again</button>
+        <button id="modal-pgn-btn" class="btn btn-info">💾 Save PGN</button>
+        <button id="modal-home-btn" class="btn btn-purple">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="chess-core.js"></script>
+  <script src="ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
